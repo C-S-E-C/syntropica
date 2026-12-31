@@ -75,7 +75,7 @@
                 ? -new Date().getTimezoneOffset()
                 : 0;
             const el = document.getElementById("offestSetter");
-            el.innerText = "click to set to " + (offsetMinutes === 0 ? "UTC" : "LOCAL");
+            el.innerText = "click to set to " + (offsetMinutes === 0 ? "LOCAL" : "UTC");
         }
 
         // ===== Background particles =====
@@ -137,6 +137,11 @@
             }
         }
 
+        function NewYear() {
+            clearInterval(window.countdownInterval);
+            renderCountdown("Happy New Year!")
+        }
+        
         function setCountdown() {
             newYear = getNextNewYear(new Date());
 
@@ -160,6 +165,7 @@
 
                 renderCountdown(`${days}D ${hours}H ${minutes}M ${seconds}S`);
             }, 1000);
+            return intervalId;
         }
 
         // ===== Document Picture-in-Picture small window =====
@@ -215,8 +221,8 @@
             if (mainText) cd.innerHTML = mainText;
         }
 
-        setCountdown();
-        refreshoffset()
+        window.countdownInterval = setCountdown();
+        refreshoffset();
     </script>
 </body>
 </html>
