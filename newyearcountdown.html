@@ -80,6 +80,7 @@
 
     <div class="countdown" id="countdown"></div>
     <div class="message">Until 2027!</div>
+    <p style="bottom: 0px;">made by Ian. Definitly.Not kiding.</p>
     <h5 class="btn" onclick="refreshoffset()" id="offestSetter">click to set to UTC</h5>
     <h5 class="btn" onclick="swin()">click to open small window</h5>
     <a style="color: #fff;" href="https://ifdian.net/a/__CSEC__">Donate</a>
@@ -153,9 +154,7 @@
 
                 if (x < 0 || x > window.innerWidth || y < 0 || y > window.innerHeight) {
                     particle.remove();
-                    if(!window.stopSnowflake){
-                        createParticle();
-                    }
+                    createParticle();
                     return;
                 }
 
@@ -196,7 +195,6 @@
         function NewYear() {
             clearInterval(window.countdownInterval);
             renderCountdown("Happy New Year!");
-            window.stopSnowflake = true;
             if (window.startFireworks) {
                 window.startFireworks();
             }
