@@ -16,6 +16,24 @@
             color: #fff;
             font-family: Arial, sans-serif;
             overflow: hidden;
+            position: relative;
+        }
+
+        /* 烟花画布：固定全屏，位于最底层，不拦截鼠标事件 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 所有前景内容提升到烟花之上 */
+        .countdown, .message, .btn, p, a, h5, span {
+            position: relative;
+            z-index: 1;
         }
 
         .countdown {
@@ -43,6 +61,7 @@
             border-radius: 50%;
             pointer-events: none;
             opacity: 0.5;
+            z-index: 0;
         }
 
         .btn {
@@ -56,15 +75,52 @@
     </style>
 </head>
 <body>
+    <!-- 烟花画布：放在 body 最前面，配合 z-index:0 和 fixed 定位，位于最底层 -->
+    <canvas id="fireworks-canvas"></canvas>
+
     <div class="countdown" id="countdown"></div>
     <div class="message">Until 2027!</div>
-    <p style="bottom: 0px;">made by Ian. Definitly.Not kiding.</p>
     <h5 class="btn" onclick="refreshoffset()" id="offestSetter">click to set to UTC</h5>
     <h5 class="btn" onclick="swin()">click to open small window</h5>
     <a style="color: #fff;" href="https://ifdian.net/a/__CSEC__">Donate</a>
     <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
     views: <span id="busuanzi_value_site_pv"><i class="fa fa-spinner fa-spin"></i></span> |
     viewers: <span id="busuanzi_value_site_uv"><i class="fa fa-spinner fa-spin"></i></span>
+
+    <script type="module">
+        import fireworksJs from 'https://cdn.jsdelivr.net/npm/fireworks-js@2.10.8/+esm';
+
+        // 获取画布元素
+        const canvasEl = document.getElementById('fireworks-canvas');
+        canvasEl.width = window.innerWidth;
+        canvasEl.height = window.innerHeight;
+
+        // 初始化烟花实例（默认导出即构造函数）
+        window.fireworksInstance = new fireworksJs(canvasEl, {
+            hue: { min: 0, max: 360 },
+            acceleration: 1.05,
+            friction: 0.98,
+            gravity: 1.5,
+            particles: 200,
+            traceLength: 3,
+            traceSpeed: 25,
+            rocketsPoint: { min: 5, max: 95 },
+            speed: 7,
+            delay: { min: 15, max: 30 },
+            autoLaunch: false,
+            mouse: { click: true, move: false, max: 3 },
+            boundaries: { x: 0, y: 0, width: canvasEl.width, height: canvasEl.height },
+            sound: { enabled: true, files: ['https://fireworks.js.org/sounds/explosion0.mp3','https://fireworks.js.org/sounds/explosion1.mp3','https://fireworks.js.org/sounds/explosion2.mp3'],volume: {min: 5,max: 50} }
+        });
+
+        window.startFireworks = function() {
+            if (!window.fireworksInstance) return;
+            if (window.fireworksInstance.isRunning) {
+                window.fireworksInstance.stop();
+            }
+            window.fireworksInstance.start();
+        };
+    </script>
 
     <script>
         // ===== Offset (in minutes): 0 = UTC, -getTimezoneOffset() = local =====
@@ -97,7 +153,9 @@
 
                 if (x < 0 || x > window.innerWidth || y < 0 || y > window.innerHeight) {
                     particle.remove();
-                    createParticle();
+                    if(!window.stopSnowflake){
+                        createParticle();
+                    }
                     return;
                 }
 
@@ -116,11 +174,9 @@
         // ===== Countdown =====
         let newYear;
         let intervalId = null;
-        let alerted = false;
         let pip = null;
 
         function getNextNewYear(from) {
-            // Next Jan 1 00:00:00 UTC after `from`
             const y = from.getUTCFullYear();
             let target = new Date(Date.UTC(y + 1, 0, 1, 0, 0, 0));
             if (target <= from) {
@@ -139,9 +195,13 @@
 
         function NewYear() {
             clearInterval(window.countdownInterval);
-            renderCountdown("Happy New Year!")
+            renderCountdown("Happy New Year!");
+            window.stopSnowflake = true;
+            if (window.startFireworks) {
+                window.startFireworks();
+            }
         }
-        
+
         function setCountdown() {
             newYear = getNextNewYear(new Date());
 
@@ -153,9 +213,7 @@
 
                 if (distance < 0) {
                     NewYear();
-                    newYear = getNextNewYear(now);
-                    alerted = false;
-                    distance = newYear - now - offsetMinutes * 60 * 1000;
+                    return;
                 }
 
                 const days = Math.floor(distance / (1000 * 60 * 60 * 24));
@@ -216,7 +274,6 @@
                 pip = null;
             });
 
-            // Immediately sync the current value
             const mainText = document.getElementById('countdown').innerHTML;
             if (mainText) cd.innerHTML = mainText;
         }
